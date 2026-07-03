@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+/* ============================================================
+   DESIGN TOKEN SYSTEM
+   Single source of truth for all visual values.
+   No raw hex or RGB literals should appear in component files.
+   ============================================================ */
+
+:root {
+  /* ----------------------------------------------------------
+     Color Tokens - Enhanced for better contrast & elegance
+     ---------------------------------------------------------- */
+  --background:             hsl(220, 20%, 8%);
+  --foreground:             hsl(0, 0%, 98%);
+  --primary:                hsl(250, 90%, 65%);
+  --primary-foreground:     hsl(0, 0%, 100%);
+  --secondary:              hsl(195, 100%, 50%);
+  --secondary-foreground:   hsl(0, 0%, 100%);
+  --success:                hsl(142, 76%, 45%);
+  --success-foreground:     hsl(0, 0%, 100%);
+  --destructive:            hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --muted:                  hsl(220, 20%, 15%);
+  --muted-foreground:       hsl(220, 10%, 60%);
+  --border:                 hsl(220, 20%, 18%);
+  --input:                  hsl(220, 20%, 15%);
+  --ring:                   hsl(250, 90%, 65%);
+  --card:                   hsl(220, 20%, 10%);
+  --card-foreground:        hsl(0, 0%, 98%);
+  --accent:                 hsl(195, 100%, 50%);
+  --accent-foreground:      hsl(0, 0%, 100%);
+
+  /* ----------------------------------------------------------
+     Typography Tokens — 8 text-size steps
+     ---------------------------------------------------------- */
+  --text-xs:   0.75rem;   /* 12px */
+  --text-sm:   0.875rem;  /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg:   1.125rem;  /* 18px */
+  --text-xl:   1.25rem;   /* 20px */
+  --text-2xl:  1.5rem;    /* 24px */
+  --text-3xl:  1.875rem;  /* 30px */
+  --text-4xl:  2.25rem;   /* 36px */
+
+  /* 4 font-weight steps */
+  --font-normal:   400;
+  --font-medium:   500;
+  --font-semibold: 600;
+  --font-bold:     700;
+
+  /* ----------------------------------------------------------
+     Spacing Scale — 4px increments
+     ---------------------------------------------------------- */
+  --space-1:  0.25rem;  /*  4px */
+  --space-2:  0.5rem;   /*  8px */
+  --space-3:  0.75rem;  /* 12px */
+  --space-4:  1rem;     /* 16px */
+  --space-5:  1.25rem;  /* 20px */
+  --space-6:  1.5rem;   /* 24px */
+  --space-8:  2rem;     /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+
+  /* ----------------------------------------------------------
+     Border-Radius Tokens - Softer edges
+     ---------------------------------------------------------- */
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
+  --radius-full: 9999px;
+
+  /* ----------------------------------------------------------
+     Animation Duration Tokens
+     ---------------------------------------------------------- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+
+  /* ----------------------------------------------------------
+     Shadow Tokens - More elegant depth
+     ---------------------------------------------------------- */
+  --shadow-glass:        0 8px 32px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-glow-primary: 0 0 40px hsla(250, 90%, 65%, 0.4), 0 0 80px hsla(250, 90%, 65%, 0.2);
+  --shadow-card:         0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-button:       0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================
+   GLOBAL RESETS
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  font-size: 16px; /* Prevent iOS zoom on inputs */
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* ============================================================
+   BODY — uses font-inter CSS variable from next/font/google
+   ============================================================ */
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  background-attachment: fixed;
+  font-feature-settings: "cv11", "ss01";
+  font-variation-settings: "opsz" auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   FOCUS VISIBLE RING — WCAG 2.1 AA
+   ============================================================ */
+
+*:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   GLASS CARD UTILITY
+   Primary surface treatment for wizard panels, distribution
+   cards, review table wrapper, claim flow, and hero overlays.
+   NOT applied to Navbar or Footer.
+   ============================================================ */
+
+.glass-card {
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.06) 0%, 
+    rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-glass);
+  transition: all var(--duration-base) ease-out;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.08) 0%, 
+    rgba(255, 255, 255, 0.04) 100%);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   GRADIENT UTILITIES
+   ============================================================ */
+
+.gradient-primary {
+  background: linear-gradient(135deg, hsl(250, 90%, 65%) 0%, hsl(195, 100%, 50%) 100%);
+  box-shadow: var(--shadow-glow-primary);
+  transition: all var(--duration-base) ease;
+}
+
+.gradient-primary:hover {
+  box-shadow: 0 0 50px hsla(250, 90%, 65%, 0.5), 0 0 100px hsla(250, 90%, 65%, 0.25);
+  transform: scale(1.02);
+}
+
+.gradient-secondary {
+  background: linear-gradient(135deg, hsl(195, 100%, 50%) 0%, hsl(250, 90%, 65%) 100%);
+  box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
+}
+
+.gradient-mesh {
+  background:
+    radial-gradient(at 20% 30%, hsla(250, 90%, 65%, 0.20) 0px, transparent 50%),
+    radial-gradient(at 80% 20%, hsla(195, 100%, 50%, 0.18) 0px, transparent 50%),
+    radial-gradient(at 60% 80%, hsla(250, 90%, 65%, 0.12) 0px, transparent 50%);
+}
+
+/* ============================================================
+   ANIMATION UTILITIES
+   ============================================================ */
+
+.animate-fade-in {
+  animation: fade-in var(--duration-base) ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up var(--duration-base) ease-out;
+}
+
+/* ============================================================
+   BLOB DRIFT — background ambient animation
+   ============================================================ */
+
+.blob-a {
+  animation: blob-drift-a 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.blob-b {
+  animation: blob-drift-b 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+
+@keyframes blob-drift-a {
+  0%,  100% { transform: translate(0, 0) scale(1); }
+  33%        { transform: translate(30px, -20px) scale(1.05); }
+  66%        { transform: translate(-20px, 15px) scale(0.97); }
+}
+
+@keyframes blob-drift-b {
+  0%,  100% { transform: translate(0, 0) scale(1); }
+  33%        { transform: translate(-25px, 20px) scale(0.95); }
+  66%        { transform: translate(20px, -15px) scale(1.03); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1; }
+}
+
+/* ============================================================
+   REDUCED MOTION — collapses all transitions and animations
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .blob-a,
+  .blob-b {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* ============================================================
+   TEXT SELECTION
+   ============================================================ */
+
+::selection {
+  background-color: hsla(225, 60%, 75%, 0.4);
+  color: var(--foreground);
+}
+
+/* ============================================================
+   MISC UTILITY CLASSES
+   ============================================================ */
+
+/* Floating card lift effect */
+.floating-element {
+  box-shadow:
+    0 20px 60px rgba(100, 120, 200, 0.15),
+    0 8px 16px rgba(100, 120, 200, 0.1);
+  transition: transform var(--duration-slow) ease, box-shadow var(--duration-slow) ease;
+}
+
+.floating-element:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow:
+    0 30px 80px rgba(100, 120, 200, 0.2),
+    0 12px 24px rgba(100, 120, 200, 0.15);
+}
+
+/* Pill-shaped badges */
+.pill-badge {
+  background: hsl(235, 55%, 55%);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(100, 120, 200, 0.25);
+}

@@ -1,0 +1,127 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - Homepage Layout Spacing and Alignment Defects
+  - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior - it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the layout bugs exist
+  - **Scoped PBT Approach**: Create visual regression tests targeting the four specific layout defects
+  - Test implementation details from Bug Condition in design:
+    - Features section title/subtitle spacing is insufficient (space-y-4 instead of space-y-6+)
+    - How It Works section has minimal top padding causing cramped heading
+    - Hero section height combined with Features padding creates excessive dead space
+    - Feature cards grid lacks center alignment causing left-aligned distribution
+  - The test assertions should match the Expected Behavior Properties from design:
+    - Features title and subtitle should have at least 1.5rem (24px) vertical spacing
+    - How It Works section should have at least 3rem (48px) top padding
+    - Total vertical distance from hero to Features should not exceed 100vh equivalent
+    - Feature cards should be horizontally centered with equal whitespace
+  - Create manual visual inspection checklist and/or automated screenshot comparison tests
+  - Measure computed CSS spacing values using browser developer tools
+  - Capture screenshots of overlapping text, cramped headings, excessive gaps, and left-aligned cards
+  - Run test on UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct - it proves the bug exists)
+  - Document counterexamples found:
+    - Exact spacing values that are insufficient
+    - Screenshots showing visual defects
+    - CSS class combinations causing misalignment
+  - Mark task complete when test is written, run, and failure is documented
+  - _Requirements: 1.1, 1.2, 1.3, 1.4_
+
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Non-Buggy Section Layout and Styling
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior on UNFIXED code for non-buggy sections:
+    - Hero section gradient blobs, animations, H1 gradient text, CTAs, trust badges
+    - Stats Strip grid layout, stat values, animations, border styling
+    - CTA Banner gradient background, text, button styling, hover effects
+    - Footer grid structure, logo, links, badges, border styling
+    - All Framer Motion animations (initial, animate, whileInView, whileHover)
+    - All hover state transitions on buttons, cards, and links
+    - All responsive breakpoint behaviors (sm:, md:, lg:, xl:)
+  - Write property-based tests capturing observed behavior patterns from Preservation Requirements:
+    - Hero section renders identically except for height adjustment
+    - Stats Strip is pixel-identical
+    - CTA Banner is unchanged
+    - Footer is unchanged
+    - All hover animations trigger correctly (whileHover={{ y: -8 }} on cards, scale on buttons)
+    - Responsive classes apply correctly at breakpoints for non-buggy sections
+  - Property-based testing generates many viewport configurations for stronger guarantees:
+    - Generate random viewport widths (320px to 1920px)
+    - Verify Hero, Stats, CTA, Footer render identically at all breakpoints
+    - Verify hover states work across all viewport sizes
+  - Capture baseline screenshots of non-buggy sections at multiple viewport sizes
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+
+- [x] 3. Fix for Homepage Layout Spacing and Alignment Issues
+
+  - [x] 3.1 Implement the fix in page.tsx
+    - Open `packages/nextjs/app/page.tsx`
+    - **Fix 1 - Features Section Title/Subtitle Spacing**:
+      - Locate the Features section `<motion.div>` containing the title "Built for private payments" (around line 261-272)
+      - Change `className` from `"text-center mb-16 sm:mb-20 space-y-4"` to `"text-center mb-16 sm:mb-20 space-y-6"`
+      - This increases vertical spacing between heading and subtitle from 1rem to 1.5rem
+    - **Fix 2 - How It Works Section Top Padding**:
+      - Locate the How It Works `<section>` wrapper (around line 310)
+      - Change `className` from `"w-full py-14 sm:py-24"` to `"w-full pt-20 sm:pt-32 pb-14 sm:pb-24"`
+      - This adds explicit top padding to create breathing room from feature cards above
+    - **Fix 3 - Hero Section Height Reduction**:
+      - Locate the Hero `<section>` wrapper (around line 80)
+      - Change `className` from `"relative min-h-[95vh] flex items-center..."` to `"relative min-h-[80vh] sm:min-h-[85vh] flex items-center..."`
+      - This reduces hero height from 95vh to 80vh (mobile) and 85vh (desktop)
+    - **Fix 4 - Feature Cards Grid Centering**:
+      - Locate the feature cards grid `<div>` (around line 274)
+      - Change `className` from `"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"` to `"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 justify-items-center"`
+      - This centers the three feature cards horizontally
+    - _Bug_Condition: isBugCondition(element) where element is Features heading/subtitle container, How It Works section, Hero section, or feature cards grid with incorrect spacing/alignment classes_
+    - _Expected_Behavior: expectedSpacing(rendered_output) AND expectedAlignment(rendered_output) - proper vertical spacing between elements, centered card grids, and consistent section padding_
+    - _Preservation: All sections NOT matching bug condition (Hero content, Stats Strip, CTA Banner, Footer, all animations, hover effects, gradients, responsive classes) SHALL produce exactly the same visual output and behavior_
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5_
+
+  - [x] 3.2 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - Homepage Layout Spacing and Alignment Corrections
+    - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
+    - The test from task 1 encodes the expected behavior
+    - When this test passes, it confirms the expected behavior is satisfied
+    - Open the homepage in browser and inspect the fixed sections:
+      - Measure Features title/subtitle vertical spacing - should be >= 1.5rem (24px)
+      - Measure How It Works top padding - should be >= 3rem (48px)
+      - Measure hero-to-Features vertical distance - should not exceed 100vh equivalent
+      - Verify feature cards are horizontally centered with equal whitespace
+    - Run bug condition exploration test from step 1
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
+    - Verify no text overlap in Features section
+    - Verify clear visual separation in How It Works heading
+    - Verify smooth visual flow without excessive dead space
+    - Verify balanced card distribution
+    - _Requirements: 2.1, 2.2, 2.3, 2.4_
+
+  - [x] 3.3 Verify preservation tests still pass
+    - **Property 2: Preservation** - Non-Buggy Section Layout and Styling
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Run preservation property tests from step 2
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Capture new screenshots of Hero, Stats Strip, CTA Banner, Footer sections
+    - Diff new screenshots against baseline screenshots from task 2
+    - Verify Hero section (excluding height) renders identically to baseline
+    - Verify Stats Strip is pixel-identical to baseline
+    - Verify CTA Banner is unchanged
+    - Verify Footer is unchanged
+    - Test hover states on buttons, cards, and links - verify animations trigger correctly
+    - Test responsive breakpoints - resize viewport from desktop to mobile and verify all non-buggy sections reflow identically to baseline
+    - Confirm all tests still pass after fix (no regressions)
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+
+- [x] 4. Checkpoint - Ensure all tests pass
+  - Verify bug condition exploration test passes (layout defects are resolved)
+  - Verify preservation tests pass (non-buggy sections unchanged)
+  - Perform full page manual inspection:
+    - Scroll through entire homepage from Hero to Footer
+    - Verify smooth visual transitions between all sections
+    - Test responsive behavior at mobile (320px), tablet (768px), and desktop (1440px) widths
+    - Test all interactive elements (buttons, cards, links) for hover states
+  - Ensure all tests pass, ask the user if questions arise
